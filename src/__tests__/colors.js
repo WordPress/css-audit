@@ -112,4 +112,45 @@ describe( 'Audit: Colors', () => {
 		);
 		expect( value[ 0 ].name ).toBe( 'pink' );
 	} );
+
+	it( 'should return top/bottom 10 by default and all color counts when all is true', () => {
+		const colorList = [
+			'red',
+			'blue',
+			'green',
+			'yellow',
+			'orange',
+			'purple',
+			'pink',
+			'brown',
+			'black',
+			'white',
+			'gray',
+			'cyan',
+		];
+		const css = colorList
+			.map( ( c, idx ) => `.c${ idx } { color: ${ c }; }` )
+			.join( '\n' );
+		const files = [ { name: 'a.css', content: css } ];
+
+		const defaultResults = audit( files ).results;
+		expect(
+			defaultResults.find( ( { id } ) => 'top-10-colors' === id ).value
+		).toHaveLength( 10 );
+		expect(
+			defaultResults.find( ( { id } ) => 'bottom-10-colors' === id ).value
+		).toHaveLength( 10 );
+
+		const allResults = audit( files, { all: true } ).results;
+		expect(
+			allResults.find( ( { id } ) => 'top-10-colors' === id )
+		).toBeUndefined();
+		expect(
+			allResults.find( ( { id } ) => 'bottom-10-colors' === id )
+		).toBeUndefined();
+		const { value: allColorCounts } = allResults.find(
+			( { id } ) => 'all-color-counts' === id
+		);
+		expect( allColorCounts ).toHaveLength( 12 );
+	} );
 } );

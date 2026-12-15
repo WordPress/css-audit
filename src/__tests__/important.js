@@ -85,4 +85,26 @@ describe( 'Audit: Important', () => {
 		);
 		expect( value[ 0 ].name ).toBe( 'font-size' );
 	} );
+
+	it( 'should return top 10 properties by default and all properties when all is true', () => {
+		const props = Array.from(
+			{ length: 12 },
+			( _, idx ) => `margin-top-${ idx }: 1px !important;`
+		).join( '\n' );
+		const files = [ { name: 'a.css', content: `body { ${ props } }` } ];
+
+		const defaultResults = audit( files ).results;
+		expect(
+			defaultResults.find( ( { id } ) => 'top-10-properties' === id )
+				.value
+		).toHaveLength( 10 );
+
+		const allResults = audit( files, { all: true } ).results;
+		expect(
+			allResults.find( ( { id } ) => 'top-10-properties' === id )
+		).toBeUndefined();
+		expect(
+			allResults.find( ( { id } ) => 'all-properties' === id ).value
+		).toHaveLength( 12 );
+	} );
 } );

@@ -7,11 +7,12 @@ const propertyValues = require( './property-values' );
  * Run the property values audit with specific properties
  * as a single audit.
  *
- * @param {array} files
- *
- * @returns Object containing audit data.
+ * @param {Array}   files               List of CSS file objects.
+ * @param {Object}  [options]           Audit options.
+ * @param {boolean} [options.all=false] Whether to return all counts instead of top/bottom 10.
+ * @return {Object} Object containing audit data.
  */
-module.exports = function ( files = [] ) {
+module.exports = function ( files = [], options = {} ) {
 	const properties = [
 		'font-family',
 		'font-size',
@@ -30,7 +31,7 @@ module.exports = function ( files = [] ) {
 	];
 
 	const results = properties.map( ( property ) => {
-		return propertyValues( files, property ).results;
+		return propertyValues( files, property, options ).results;
 	} );
 
 	return {

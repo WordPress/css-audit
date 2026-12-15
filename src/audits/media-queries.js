@@ -7,8 +7,9 @@ const csstree = require( 'css-tree' );
  * Internal dependencies
  */
 const getValuesCount = require( '../utils/get-values-count' );
+const getRankedResults = require( '../utils/ranked-results' );
 
-module.exports = function ( files = [] ) {
+module.exports = function ( files = [], { all = false } = {} ) {
 	const allQueries = [];
 	const allSizes = [];
 	const nonWidthQueries = [];
@@ -64,26 +65,37 @@ module.exports = function ( files = [] ) {
 				label: 'Number of seemingly-unique media queries',
 				value: uniqQueries.length,
 			},
-			{
-				id: 'top-10-queries',
-				label: 'Top 10 most-used media queries',
-				value: queriesByCount.slice( 0, 10 ),
-			},
+			...getRankedResults( queriesByCount, {
+				all,
+				allEntry: {
+					id: 'all-queries',
+					label: 'All media queries',
+				},
+				topEntry: {
+					id: 'top-10-queries',
+					label: 'Top 10 most-used media queries',
+				},
+			} ),
 			{
 				id: 'count-unique-sizes',
 				label: 'Number of unique breakpoint sizes',
 				value: uniqSizes.length,
 			},
-			{
-				id: 'top-10-sizes',
-				label: 'Top 10 most-used breakpoint sizes',
-				value: sizesByCount.slice( 0, 10 ),
-			},
-			{
-				id: 'bottom-10-sizes',
-				label: 'Top 10 least-used breakpoint sizes',
-				value: sizesByCount.slice( -10 ).reverse(),
-			},
+			...getRankedResults( sizesByCount, {
+				all,
+				allEntry: {
+					id: 'all-sizes',
+					label: 'All breakpoint sizes',
+				},
+				topEntry: {
+					id: 'top-10-sizes',
+					label: 'Top 10 most-used breakpoint sizes',
+				},
+				bottomEntry: {
+					id: 'bottom-10-sizes',
+					label: 'Top 10 least-used breakpoint sizes',
+				},
+			} ),
 			{
 				id: 'non-width',
 				label: 'Non-width related media queries',

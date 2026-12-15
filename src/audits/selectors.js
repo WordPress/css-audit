@@ -5,8 +5,9 @@ const csstree = require( 'css-tree' );
 const { parse } = require( 'postcss' );
 
 const { getSpecificityArray } = require( '../utils/get-specificity' );
+const getRankedResults = require( '../utils/ranked-results' );
 
-module.exports = function ( files = [] ) {
+module.exports = function ( files = [], { all = false } = {} ) {
 	// let longest = 0;
 	const selectors = [];
 
@@ -34,9 +35,6 @@ module.exports = function ( files = [] ) {
 
 	// Reverse sort to be highest -> lowest.
 	selectors.sort( ( a, b ) => b.sum - a.sum );
-	const selectorsByLength = [ ...selectors ].sort(
-		( a, b ) => b.selector.length - a.selector.length
-	);
 
 	const selectorsWithIds = selectors.filter( ( { a } ) => a > 0 );
 
@@ -54,16 +52,31 @@ module.exports = function ( files = [] ) {
 				label: 'Number of selectors with IDs',
 				value: selectorsWithIds.length,
 			},
-			{
-				id: 'top-10-selectors',
-				label: 'Top 10 selectors with the highest specificity',
-				value: selectors.slice( 0, 10 ),
-			},
-			{
-				id: 'bottom-10-selectors',
-				label: 'Top 10 selectors by length',
-				value: selectorsByLength.slice( 0, 10 ),
-			},
+			...getRankedResults( selectors, {
+				all,
+				allEntry: {
+					id: 'all-selectors',
+					label: 'All selectors sorted by specificity',
+				},
+				topEntry: {
+					id: 'top-10-selectors',
+					label: 'Top 10 selectors with the highest specificity',
+				},
+			} ),
+			...( all
+				? []
+				: [
+						{
+							id: 'bottom-10-selectors',
+							label: 'Top 10 selectors by length',
+							value: [ ...selectors ]
+								.sort(
+									( a, b ) =>
+										b.selector.length - a.selector.length
+								)
+								.slice( 0, 10 ),
+						},
+				  ] ),
 		],
 	};
 };
