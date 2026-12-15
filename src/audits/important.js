@@ -7,8 +7,9 @@ const { parse } = require( 'postcss' );
  * Internal dependencies
  */
 const getValuesCount = require( '../utils/get-values-count' );
+const getRankedResults = require( '../utils/ranked-results' );
 
-module.exports = function ( files = [] ) {
+module.exports = function ( files = [], { all = false } = {} ) {
 	let count = 0;
 	const properties = [];
 	const fileInstances = [];
@@ -50,11 +51,17 @@ module.exports = function ( files = [] ) {
 				label: 'Number of times `!important` is used per file',
 				value: instancesPerFile,
 			},
-			{
-				id: 'top-10-properties',
-				label: 'Top properties that use !important',
-				value: propertiesByCount.slice( 0, 10 ),
-			},
+			...getRankedResults( propertiesByCount, {
+				all,
+				allEntry: {
+					id: 'all-properties',
+					label: 'All properties that use !important',
+				},
+				topEntry: {
+					id: 'top-10-properties',
+					label: 'Top properties that use !important',
+				},
+			} ),
 		],
 	};
 };

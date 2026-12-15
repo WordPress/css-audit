@@ -52,4 +52,31 @@ describe( 'Audit: Property Values', () => {
 		expect( topValues[ 0 ].count ).toBe( 2 );
 		expect( topValues[ 0 ].name ).toBe( '10px' );
 	} );
+
+	it( 'should return top/bottom 10 by default and all values when all is true', () => {
+		const css = Array.from(
+			{ length: 12 },
+			( _, idx ) => `.p${ idx } { padding: ${ idx + 1 }px; }`
+		).join( '\n' );
+		const files = [ { name: 'a.css', content: css } ];
+
+		const defaultResults = audit( files, [ 'padding' ] ).results;
+		expect(
+			defaultResults.find( ( { id } ) => 'top-10-values' === id ).value
+		).toHaveLength( 10 );
+		expect(
+			defaultResults.find( ( { id } ) => 'bottom-10-values' === id ).value
+		).toHaveLength( 10 );
+
+		const allResults = audit( files, [ 'padding' ], { all: true } ).results;
+		expect(
+			allResults.find( ( { id } ) => 'top-10-values' === id )
+		).toBeUndefined();
+		expect(
+			allResults.find( ( { id } ) => 'bottom-10-values' === id )
+		).toBeUndefined();
+		expect(
+			allResults.find( ( { id } ) => 'all-values' === id ).value
+		).toHaveLength( 12 );
+	} );
 } );

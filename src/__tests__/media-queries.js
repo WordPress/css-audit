@@ -81,4 +81,41 @@ describe( 'Audit: Media Queries', () => {
 		expect( topSizes[ 0 ].count ).toBe( 3 );
 		expect( topSizes[ 0 ].name ).toBe( '20rem' );
 	} );
+
+	it( 'should return top/bottom 10 by default and all queries and sizes when all is true', () => {
+		const css = Array.from(
+			{ length: 12 },
+			( _, idx ) =>
+				`@media (min-width: ${ idx + 1 }00px) { body { color: red; } }`
+		).join( '\n' );
+		const files = [ { name: 'a.css', content: css } ];
+
+		const defaultResults = audit( files ).results;
+		expect(
+			defaultResults.find( ( { id } ) => 'top-10-queries' === id ).value
+		).toHaveLength( 10 );
+		expect(
+			defaultResults.find( ( { id } ) => 'top-10-sizes' === id ).value
+		).toHaveLength( 10 );
+		expect(
+			defaultResults.find( ( { id } ) => 'bottom-10-sizes' === id ).value
+		).toHaveLength( 10 );
+
+		const allResults = audit( files, { all: true } ).results;
+		expect(
+			allResults.find( ( { id } ) => 'top-10-queries' === id )
+		).toBeUndefined();
+		expect(
+			allResults.find( ( { id } ) => 'top-10-sizes' === id )
+		).toBeUndefined();
+		expect(
+			allResults.find( ( { id } ) => 'bottom-10-sizes' === id )
+		).toBeUndefined();
+		expect(
+			allResults.find( ( { id } ) => 'all-queries' === id ).value
+		).toHaveLength( 12 );
+		expect(
+			allResults.find( ( { id } ) => 'all-sizes' === id ).value
+		).toHaveLength( 12 );
+	} );
 } );

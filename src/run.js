@@ -8,24 +8,34 @@ const runAudits = ( cssFiles ) => {
 	const audits = [];
 	const runAll = getArg( '--all' );
 	const runRecommended = getArg( '--recommended' );
+	const format = getArg( '--format' );
+	const auditOptions = { all: 'json' === format };
 
 	if ( runAll || runRecommended || getArg( '--colors' ) ) {
-		audits.push( require( './audits/colors' )( cssFiles ) );
+		audits.push( require( './audits/colors' )( cssFiles, auditOptions ) );
 	}
 	if ( runAll || runRecommended || getArg( '--important' ) ) {
-		audits.push( require( './audits/important' )( cssFiles ) );
+		audits.push(
+			require( './audits/important' )( cssFiles, auditOptions )
+		);
 	}
 	if ( runAll || getArg( '--display-none' ) ) {
 		audits.push( require( './audits/display-none' )( cssFiles ) );
 	}
 	if ( runAll || runRecommended || getArg( '--selectors' ) ) {
-		audits.push( require( './audits/selectors' )( cssFiles ) );
+		audits.push(
+			require( './audits/selectors' )( cssFiles, auditOptions )
+		);
 	}
 	if ( runAll || runRecommended || getArg( '--media-queries' ) ) {
-		audits.push( require( './audits/media-queries' )( cssFiles ) );
+		audits.push(
+			require( './audits/media-queries' )( cssFiles, auditOptions )
+		);
 	}
 	if ( getArg( '--typography' ) ) {
-		audits.push( require( './audits/typography' )( cssFiles ) );
+		audits.push(
+			require( './audits/typography' )( cssFiles, auditOptions )
+		);
 	}
 	if ( getArg( '--alphas' ) ) {
 		audits.push( require( './audits/alphas' )( cssFiles ) );
@@ -41,7 +51,8 @@ const runAudits = ( cssFiles ) => {
 			audits.push(
 				require( './audits/property-values' )(
 					cssFiles,
-					values.split( ',' )
+					values.split( ',' ),
+					auditOptions
 				)
 			);
 		} );
@@ -51,15 +62,14 @@ const runAudits = ( cssFiles ) => {
 			audits.push(
 				require( './audits/property-values' )(
 					cssFiles,
-					propertyValues.split( ',' )
+					propertyValues.split( ',' ),
+					auditOptions
 				)
 			);
 		}
 	}
 
 	const reports = audits.flat().filter( Boolean );
-
-	const format = getArg( '--format' );
 
 	if ( 'html' === format && ! getArg( '--filename' ) ) {
 		console.error(

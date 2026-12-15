@@ -9,8 +9,9 @@ const tinycolor2 = require( 'tinycolor2' );
  * Internal dependencies
  */
 const getValuesCount = require( '../utils/get-values-count' );
+const getRankedResults = require( '../utils/ranked-results' );
 
-module.exports = function ( files = [] ) {
+module.exports = function ( files = [], { all = false } = {} ) {
 	const colors = [];
 
 	files.forEach( ( { content, name } ) => {
@@ -68,16 +69,21 @@ module.exports = function ( files = [] ) {
 				label: 'List of all colors',
 				value: uniqColors,
 			},
-			{
-				id: 'top-10-colors',
-				label: 'Top 10 most-used colors',
-				value: colorsByCount.slice( 0, 10 ),
-			},
-			{
-				id: 'bottom-10-colors',
-				label: 'Top 10 least-used colors',
-				value: colorsByCount.slice( -10 ).reverse(),
-			},
+			...getRankedResults( colorsByCount, {
+				all,
+				allEntry: {
+					id: 'all-color-counts',
+					label: 'All colors by usage',
+				},
+				topEntry: {
+					id: 'top-10-colors',
+					label: 'Top 10 most-used colors',
+				},
+				bottomEntry: {
+					id: 'bottom-10-colors',
+					label: 'Top 10 least-used colors',
+				},
+			} ),
 		],
 	};
 };

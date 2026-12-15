@@ -7,8 +7,13 @@ const { parse } = require( 'postcss' );
  * Internal dependencies
  */
 const getValuesCount = require( '../utils/get-values-count' );
+const getRankedResults = require( '../utils/ranked-results' );
 
-module.exports = function ( files = [], properties = [] ) {
+module.exports = function (
+	files = [],
+	properties = [],
+	{ all = false } = {}
+) {
 	const values = [];
 	if ( ! Array.isArray( properties ) ) {
 		properties = Array( properties );
@@ -46,20 +51,25 @@ module.exports = function ( files = [], properties = [] ) {
 				) }`,
 				value: uniqueValues.length,
 			},
-			{
-				id: 'top-10-values',
-				label: `Top 10 most-used values for ${ properties.join(
-					', '
-				) }`,
-				value: valuesByCount.slice( 0, 10 ),
-			},
-			{
-				id: 'bottom-10-values',
-				label: `Top 10 least-used values for ${ properties.join(
-					', '
-				) }`,
-				value: valuesByCount.slice( -10 ).reverse(),
-			},
+			...getRankedResults( valuesByCount, {
+				all,
+				allEntry: {
+					id: 'all-values',
+					label: `All values for ${ properties.join( ', ' ) }`,
+				},
+				topEntry: {
+					id: 'top-10-values',
+					label: `Top 10 most-used values for ${ properties.join(
+						', '
+					) }`,
+				},
+				bottomEntry: {
+					id: 'bottom-10-values',
+					label: `Top 10 least-used values for ${ properties.join(
+						', '
+					) }`,
+				},
+			} ),
 		],
 	};
 };

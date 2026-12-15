@@ -77,4 +77,32 @@ describe( 'Audit: Selectors', () => {
 			] );
 		} ).not.toThrow( SyntaxError );
 	} );
+
+	it( 'should return top 10 by default and all selectors when all is true', () => {
+		const css = Array.from(
+			{ length: 12 },
+			( _, idx ) => `.s-${ idx } { color: white; }`
+		).join( '\n' );
+		const files = [ { name: 'a.css', content: css } ];
+
+		const defaultResults = audit( files ).results;
+		expect(
+			defaultResults.find( ( { id } ) => 'top-10-selectors' === id ).value
+		).toHaveLength( 10 );
+		expect(
+			defaultResults.find( ( { id } ) => 'bottom-10-selectors' === id )
+				.value
+		).toHaveLength( 10 );
+
+		const allResults = audit( files, { all: true } ).results;
+		expect(
+			allResults.find( ( { id } ) => 'top-10-selectors' === id )
+		).toBeUndefined();
+		expect(
+			allResults.find( ( { id } ) => 'bottom-10-selectors' === id )
+		).toBeUndefined();
+		expect(
+			allResults.find( ( { id } ) => 'all-selectors' === id ).value
+		).toHaveLength( 12 );
+	} );
 } );
